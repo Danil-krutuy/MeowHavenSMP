@@ -16,24 +16,38 @@
   <div class="hero container">
     <h1>Meow<em>Haven</em> SMP</h1>
     <p>Уютное выживание. Пиратский сервер — лицензия не нужна: заходи и играй.</p>
-    
-<div class="ip-box">
-  <span id="ip">d4.rustix.me:26268</span>
-  <button onclick="copyIp(this)">Копировать</button>
-</div>
-<script>
-function copyIp(btn) {
-  const ip = document.getElementById('ip').textContent.trim();
-  navigator.clipboard.writeText(ip).then(() => {
-    btn.textContent = 'Скопировано!';
-    setTimeout(() => btn.textContent = 'Копировать', 1500);
-  });
-}
-</script>
+
+    <div class="ip-box">
+      <span id="ip">d4.rustix.me:26268</span>
+      <button onclick="copyIp(this)">Копировать</button>
+    </div>
+    <script>
+    function copyIp(btn) {
+      const ip = document.getElementById('ip').textContent.trim();
+      navigator.clipboard.writeText(ip).then(() => {
+        btn.textContent = 'Скопировано!';
+        setTimeout(() => btn.textContent = 'Копировать', 1500);
+      });
+    }
+    </script>
 
     <p style="margin-top:18px"><a class="btn" href="join.html">Как зайти на сервер</a>
     <a class="btn btn-outline" href="rules.html" style="margin-left:8px">Правила</a></p>
+
+    <p style="margin-top:16px;color:var(--muted);font-size:.95rem">
+      🟢 Сейчас онлайн (Java): <b id="online-count">загрузка…</b>
+    </p>
   </div>
+
+  <section class="container">
+    <h2>Bedrock Edition тоже поддерживается<small>Заходите с телефона, консоли или Windows 10/11</small></h2>
+    <div class="info-grid">
+      <div class="info-item"><b>Адрес</b>d4.rustix.me</div>
+      <div class="info-item"><b>Порт</b>27615</div>
+      <div class="info-item"><b>Версии</b>26.40–26.71</div>
+      <div class="info-item"><b>Лицензия</b>Не нужна</div>
+    </div>
+  </section>
 
   <section class="container">
     <h2>Почему у нас хорошо<small>Коротко о том, ради чего игроки остаются</small></h2>
@@ -49,7 +63,8 @@ function copyIp(btn) {
     <h2>О сервере</h2>
     <div class="info-grid">
       <div class="info-item"><b>Режим</b>Выживание (SMP)</div>
-      <div class="info-item"><b>Версия</b>Java 1.16.5–26.4.1</div>
+      <div class="info-item"><b>Java</b>1.16.5–26.4.1</div>
+      <div class="info-item"><b>Bedrock</b>26.40–26.71</div>
       <div class="info-item"><b>Вход</b>Свободный</div>
       <div class="info-item"><b>Лицензия</b>Не нужна (пиратка ок)</div>
       <div class="info-item"><b>Донатов</b>Нет</div>
@@ -74,6 +89,26 @@ function copyIp(btn) {
     <a href="https://max.ru/join/MYKWaF-IsEau96WCAxvT_ylVFpS446VaAD4KSibSA28" target="_blank" rel="noopener">MAX</a>
   </div>
 </div></footer>
+
+<script>
+async function updateOnline() {
+  const el = document.getElementById('online-count');
+  if (!el) return;
+  try {
+    const res = await fetch('https://api.mcsrvstat.us/3/d4.rustix.me:26268', { cache: 'no-store' });
+    const data = await res.json();
+    if (data.online) {
+      el.textContent = `${data.players.online} / ${data.players.max}`;
+    } else {
+      el.textContent = 'сервер оффлайн';
+    }
+  } catch (e) {
+    el.textContent = 'не удалось получить';
+  }
+}
+updateOnline();
+setInterval(updateOnline, 60000);
+</script>
 
 </body>
 </html>
