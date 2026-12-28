@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeowHaven SMP — выживание</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header><div class="container nav">
+  <a class="logo" href="index.html">Meow<span>Haven</span> SMP</a>
+  <nav><a href="index.html" class="active">Главная</a><a href="rules.html">Правила</a><a href="join.html">Как зайти</a><a href="gallery.html">Галерея</a><a href="faq.html">FAQ</a></nav>
+</div></header>
+<main>
+  <div class="hero container">
+    <h1>Meow<em>Haven</em> SMP</h1>
+    <p>Уютное выживание. Пиратский сервер — лицензия не нужна: заходи и играй.</p>
+    
+<div class="ip-box">
+  <span id="ip">d4.rustix.me:26268</span>
+  <button onclick="copyIp(this)">Копировать</button>
+</div>
+<script>
+function copyIp(btn) {
+  const ip = document.getElementById('ip').textContent.trim();
+  navigator.clipboard.writeText(ip).then(() => {
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => btn.textContent = 'Копировать', 1500);
+  });
+}
+</script>
+
+    <p style="margin-top:18px"><a class="btn" href="join.html">Как зайти на сервер</a>
+    <a class="btn btn-outline" href="rules.html" style="margin-left:8px">Правила</a></p>
+  </div>
+
+  <section class="container">
+    <h2>Почему у нас хорошо<small>Коротко о том, ради чего игроки остаются</small></h2>
+    <div class="cards">
+      <div class="card"><div class="icon">🗺️</div><h3>Три режима</h3><p>Выживание, OneBlock и Ванилла — выбирайте, как вам удобнее играть.</p></div>
+      <div class="card"><div class="icon">🛡️</div><h3>Спавн под защитой</h3><p>На территории спавна PvP, взрывы и спавн мобов отключены. За гриферство на выживании нарушений нет — берегите свою базу.</p></div>
+      <div class="card"><div class="icon">🐱</div><h3>Комьюнити</h3><p>Небольшой и дружелюбный состав игроков и совместные стройки.</p></div>
+      <div class="card"><div class="icon">🌍</div><h3>Ванильный вайб</h3><p>Никакой чрезмерной донат-магии: почти чистое выживание с удобными плагинами.</p></div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2>О сервере</h2>
+    <div class="info-grid">
+      <div class="info-item"><b>Режим</b>Выживание (SMP)</div>
+      <div class="info-item"><b>Версия</b>Java 1.16.5–26.4.1</div>
+      <div class="info-item"><b>Вход</b>Свободный</div>
+      <div class="info-item"><b>Лицензия</b>Не нужна (пиратка ок)</div>
+      <div class="info-item"><b>Донатов</b>Нет</div>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2>Новости сервера</h2>
+    <div class="cards">
+      <div class="card"><h3>Теперь есть Telegram и MAX</h3><p>Новости, анонсы ивентов и скриншоты — в нашем Telegram-канале и в сообществе ВКонтакте. Чат игроков: t.me/MeowHavenSMPgroup.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="container foot">
+  <small>© MeowHaven SMP — дружелюбное выживание</small>
+  <div class="links">
+    <a href="https://discord.gg/dC2NNg5g83" target="_blank" rel="noopener">Discord</a>
+    <a href="https://t.me/MeowHavenSMP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://t.me/MeowHavenSMPgroup" target="_blank" rel="noopener">Чат в Telegram</a>
+    <a href="https://vk.ru/meowhavensmp_vk" target="_blank" rel="noopener">ВКонтакте</a>
+    <a href="https://max.ru/join/MYKWaF-IsEau96WCAxvT_ylVFpS446VaAD4KSibSA28" target="_blank" rel="noopener">MAX</a>
+  </div>
+</div></footer>
+
+</body>
+</html>

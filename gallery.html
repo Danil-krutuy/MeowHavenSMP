@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Галерея — MeowHaven SMP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header><div class="container nav">
+  <a class="logo" href="index.html">Meow<span>Haven</span> SMP</a>
+  <nav><a href="index.html">Главная</a><a href="rules.html">Правила</a><a href="join.html">Как зайти</a><a href="gallery.html" class="active">Галерея</a><a href="faq.html">FAQ</a></nav>
+</div></header>
+<main class="container">
+  <section>
+    <h2>Галерея сервера<small>Скриншоты построек и моментов с сервера</small></h2>
+    <div class="gallery">
+      <div class="ph" data-img="img/spawn.jpg" data-caption="появление спавна"></div>
+      <div class="ph" data-img="img/build1.jpg" data-caption="первая постройка"></div>
+      <div class="ph" data-img="img/build2.jpg" data-caption="общая стройка"></div>
+      <div class="ph" data-img="img/event1.jpg" data-caption="с ивента"></div>
+      <div class="ph" data-img="img/farm.jpg" data-caption="фермы"></div>
+      <div class="ph" data-img="img/nether.jpg" data-caption="Нижний мир"></div>
+    </div>
+  </section>
+</main>
+<script>
+// Если картинка существует в img/, заменяем заглушку на неё
+document.querySelectorAll('.ph').forEach((ph) => {
+  const name = ph.getAttribute('data-img');
+  const img = new Image();
+  img.onload = () => { ph.replaceWith(img); };
+  img.src = name;
+});
+</script>
+
+
+<footer><div class="container foot">
+  <small>© MeowHaven SMP — дружелюбное выживание</small>
+  <div class="links">
+    <a href="https://discord.gg/dC2NNg5g83" target="_blank" rel="noopener">Discord</a>
+    <a href="https://t.me/MeowHavenSMP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://t.me/MeowHavenSMPgroup" target="_blank" rel="noopener">Чат в Telegram</a>
+    <a href="https://vk.ru/meowhavensmp_vk" target="_blank" rel="noopener">ВКонтакте</a>
+    <a href="https://max.ru/join/MYKWaF-IsEau96WCAxvT_ylVFpS446VaAD4KSibSA28" target="_blank" rel="noopener">MAX</a>
+  </div>
+</div></footer>
+
+</body>
+</html>
