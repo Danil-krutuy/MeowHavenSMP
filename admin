@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐱 Секретная комната — MeowHaven SMP</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .secret { text-align: center; padding: 50px 0 20px; }
+  .secret h1 { font-size: 2rem; margin-bottom: 8px; }
+  .secret h1 span { color: var(--accent); }
+  .secret p { color: var(--muted); max-width: 620px; margin: 0 auto; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid #232c38;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .panel h2 { font-size: 1.15rem; margin-bottom: 14px; }
+  .players {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .player {
+    background: var(--panel2);
+    border: 1px solid #2a3542;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: Consolas, monospace;
+    color: var(--accent);
+    font-size: .92rem;
+  }
+  .muted { color: var(--muted); font-size: .95rem; }
+
+  .logs {
+    font-family: Consolas, monospace;
+    font-size: .9rem;
+    background: #0b0f14;
+    border: 1px solid #232c38;
+    border-radius: 10px;
+    padding: 14px 16px;
+    line-height: 1.6;
+  }
+  .logs .t { color: #6b7a8a; }
+  .logs .ok { color: var(--accent); }
+  .logs .warn { color: #e8c07e; }
+  .logs .info { color: #9ecbff; }
+</style>
+</head>
+<body>
+
+<header><div class="container nav">
+  <a class="logo" href="index.html">Meow<span>Haven</span> SMP</a>
+  <nav><a href="index.html">Главная</a><a href="rules.html">Правила</a><a href="join.html">Как зайти</a><a href="gallery.html">Галерея</a><a href="faq.html">FAQ</a></nav>
+</div></header>
+
+<main class="container">
+  <div class="secret">
+    <h1>🐱 Секретная комната <span>MeowHaven</span></h1>
+    <p>Ты нашёл пасхалку. Здесь — кто сейчас на сервере и пара безобидных логов. Никакой паники, всё под контролем.</p>
+  </div>
+
+  <section>
+    <div class="panel">
+      <h2>Кто сейчас играет (Java)</h2>
+      <div class="players" id="players">
+        <span class="muted">загрузка…</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Логи (некатастрофичные)</h2>
+      <div class="logs" id="logs">
+        <div><span class="t">[--:--:--]</span> <span class="info">загрузка…</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="container foot">
+  <small>© MeowHaven SMP — дружелюбное выживание</small>
+  <div class="links">
+    <a href="https://discord.gg/dC2NNg5g83" target="_blank" rel="noopener">Discord</a>
+    <a href="https://t.me/MeowHavenSMP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://t.me/MeowHavenSMPgroup" target="_blank" rel="noopener">Чат в Telegram</a>
+    <a href="https://vk.ru/meowhavensmp_vk" target="_blank" rel="noopener">ВКонтакте</a>
+    <a href="https://max.ru/join/MYKWaF-IsEau96WCAxvT_ylVFpS446VaAD4KSibSA28" target="_blank" rel="noopener">MAX</a>
+  </div>
+</div></footer>
+
+<script>
+const ADDRESS = 'd4.rustix.me:26268';
+
+function nowTime() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
+}
+
+function addLog(text, cls = 'info') {
+  const logs = document.getElementById('logs');
+  const row = document.createElement('div');
+  row.innerHTML = `<span class="t">[${nowTime()}]</span> <span class="${cls}">${text}</span>`;
+  logs.appendChild(row);
+}
+
+async function loadAdmin() {
+  const playersEl = document.getElementById('players');
+  const logsEl = document.getElementById('logs');
+  logsEl.innerHTML = '';
+
+  addLog('Проверка соединения с сервером…', 'info');
+
+  try {
+    const res = await fetch(`https://api.mcsrvstat.us/3/${ADDRESS}`, { cache: 'no-store' });
+    const data = await res.json();
+
+    if (!data.online) {
+      playersEl.innerHTML = '<span class="muted">сервер сейчас оффлайн</span>';
+      addLog('Сервер не отвечает — возможно, перезагрузка. Ничего страшного.', 'warn');
+      addLog('Повторим попытку позже.', 'info');
+      return;
+    }
+
+    addLog(`Соединение установлено. Версия: ${data.version || 'неизвестно'}`, 'ok');
+
+    const list = (data.players && data.players.list) || [];
+    if (list.length === 0) {
+      playersEl.innerHTML = '<span class="muted">никого нет, но сервер онлайн</span>';
+      addLog('Онлайн 0 — тишина и покой.', 'info');
+    } else {
+      playersEl.innerHTML = '';
+      list.forEach(name => {
+        const chip = document.createElement('span');
+        chip.className = 'player';
+        chip.textContent = name;
+        playersEl.appendChild(chip);
+      });
+      addLog(`Игроков онлайн: ${list.length}`, 'ok');
+    }
+
+    addLog('Bedrock-онлайн этим API не отображается — это нормально.', 'warn');
+    addLog('Логи в порядке. Кот доволен 🐾', 'ok');
+  } catch (e) {
+    playersEl.innerHTML = '<span class="muted">не удалось получить список</span>';
+    addLog('Не получилось достучаться до API. Попробуйте обновить страницу.', 'warn');
+  }
+}
+
+loadAdmin();
+setInterval(loadAdmin, 60000);
+</script>
+
+</body>
+</html>
