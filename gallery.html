@@ -1,9 +1,22 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Галерея — MeowHaven SMP</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  .gallery .ph {
+    display: flex; flex-direction: column; gap: 6px;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 16px;
+    color: var(--muted);
+  }
+  .gallery .ph b { color: var(--text); font-weight: 600; }
+  .gallery .ph small { font-size: .82rem; opacity: .8; }
+  .gallery img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius); }
+  .gallery-status { color: var(--muted); font-size: .95rem; margin-bottom: 12px; }
+</style>
 </head>
 <body>
 
@@ -11,29 +24,66 @@
   <a class="logo" href="index.html">Meow<span>Haven</span> SMP</a>
   <nav><a href="index.html">Главная</a><a href="rules.html">Правила</a><a href="join.html">Как зайти</a><a href="gallery.html" class="active">Галерея</a><a href="faq.html">FAQ</a></nav>
 </div></header>
+
 <main class="container">
   <section>
     <h2>Галерея сервера<small>Скриншоты построек и моментов с сервера</small></h2>
-    <div class="gallery">
-      <div class="ph" data-img="img/spawn.jpg" data-caption="появление спавна"></div>
-      <div class="ph" data-img="img/build1.jpg" data-caption="первая постройка"></div>
-      <div class="ph" data-img="img/build2.jpg" data-caption="общая стройка"></div>
-      <div class="ph" data-img="img/event1.jpg" data-caption="с ивента"></div>
-      <div class="ph" data-img="img/farm.jpg" data-caption="фермы"></div>
-      <div class="ph" data-img="img/nether.jpg" data-caption="Нижний мир"></div>
-    </div>
+    <p class="gallery-status" id="gallery-status">Загружаем список картинок…</p>
+    <div class="gallery" id="gallery"></div>
   </section>
 </main>
-<script>
-// Если картинка существует в img/, заменяем заглушку на неё
-document.querySelectorAll('.ph').forEach((ph) => {
-  const name = ph.getAttribute('data-img');
-  const img = new Image();
-  img.onload = () => { ph.replaceWith(img); };
-  img.src = name;
-});
-</script>
 
+<script>
+/*
+  Автоподхват картинок из папки img/ через GitHub API.
+  ВАЖНО: если репозиторий приватный — API без токена не сработает.
+  Для публичного репозитория всё работает без токена.
+  Если у вас нестандартная ветка (не main) — поменяйте BRANCH.
+*/
+const OWNER  = 'Danil-krutuy';
+const REPO   = 'MeowHavenSMP';
+const BRANCH = 'main';
+const IMG_DIR = 'img';
+
+const gallery = document.getElementById('gallery');
+const statusEl = document.getElementById('gallery-status');
+
+const IMG_RE = /\.(jpe?g|png|gif|webp)$/i;
+
+async function loadGallery() {
+  try {
+    const api = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${IMG_DIR}?ref=${BRANCH}`;
+    const res = await fetch(api, { headers: { 'Accept': 'application/vnd.github+json' } });
+
+    if (!res.ok) {
+      statusEl.textContent = `Не удалось получить список файлов (код ${res.status}). Проверьте, что папка img/ существует и репозиторий публичный.`;
+      return;
+    }
+
+    const files = await res.json();
+    const images = files.filter(f => f.type === 'file' && IMG_RE.test(f.name));
+
+    if (!images.length) {
+      statusEl.textContent = 'В папке img/ пока нет картинок.';
+      return;
+    }
+
+    statusEl.textContent = `Найдено картинок: ${images.length}`;
+
+    images.forEach((f) => {
+      const img = document.createElement('img');
+      img.src = f.download_url;
+      img.alt = f.name;
+      img.loading = 'lazy';
+      gallery.appendChild(img);
+    });
+  } catch (e) {
+    statusEl.textContent = 'Ошибка при загрузке галереи: ' + e.message;
+  }
+}
+
+loadGallery();
+</script>
 
 <footer><div class="container foot">
   <small>© MeowHaven SMP — дружелюбное выживание</small>
