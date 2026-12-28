@@ -19,9 +19,7 @@
     margin-bottom: 18px;
   }
   .panel h2 { font-size: 1.15rem; margin-bottom: 14px; }
-  .players {
-    display: flex; flex-wrap: wrap; gap: 8px;
-  }
+  .players { display: flex; flex-wrap: wrap; gap: 8px; }
   .player {
     background: var(--panel2);
     border: 1px solid #2a3542;
@@ -32,6 +30,20 @@
     font-size: .92rem;
   }
   .muted { color: var(--muted); font-size: .95rem; }
+
+  .logs {
+    font-family: Consolas, monospace;
+    font-size: .9rem;
+    background: #0b0f14;
+    border: 1px solid #232c38;
+    border-radius: 10px;
+    padding: 14px 16px;
+    line-height: 1.6;
+  }
+  .logs .t { color: #6b7a8a; }
+  .logs .ok { color: var(--accent); }
+  .logs .warn { color: #e8c07e; }
+  .logs .info { color: #9ecbff; }
 </style>
 </head>
 <body>
@@ -44,7 +56,7 @@
 <main class="container">
   <div class="secret">
     <h1>🐱 Секретная комната <span>MeowHaven</span></h1>
-    <p>Ты нашёл пасхалку. Здесь — кто сейчас на сервере.</p>
+    <p>Ты нашёл пасхалку. Здесь — кто сейчас на сервере и пара безобидных логов. Никакой паники, всё под контролем.</p>
   </div>
 
   <section>
@@ -52,6 +64,13 @@
       <h2>Кто сейчас играет (Java)</h2>
       <div class="players" id="players">
         <span class="muted">загрузка…</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Логи</h2>
+      <div class="logs" id="logs">
+        <div><span class="t">[--:--:--]</span> <span class="info">загрузка…</span></div>
       </div>
     </div>
   </section>
@@ -71,8 +90,32 @@
 <script>
 const ADDRESS = 'd4.rustix.me:26268';
 
+function nowTime() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
+}
+
+function addLog(text, cls = 'info') {
+  const logs = document.getElementById('logs');
+  const row = document.createElement('div');
+  row.innerHTML = `<span class="t">[${nowTime()}]</span> <span class="${cls}">${text}</span>`;
+  logs.appendChild(row);
+}
+
+function extractName(p) {
+  if (typeof p === 'string') return p;
+  if (p && typeof p === 'object') {
+    return p.name || p.username || p.nickname || JSON.stringify(p);
+  }
+  return String(p);
+}
+
 async function loadAdmin() {
   const playersEl = document.getElementById('players');
+  const logsEl = document.getElementById('logs');
+  logsEl.innerHTML = '';
+
+  addLog('Проверка соединения с сервером…', 'info');
 
   try {
     const res = await fetch(`https://api.mcsrvstat.us/3/${ADDRESS}`, { cache: 'no-store' });
@@ -80,25 +123,35 @@ async function loadAdmin() {
 
     if (!data.online) {
       playersEl.innerHTML = '<span class="muted">сервер сейчас оффлайн</span>';
+      addLog('Сервер не отвечает — возможно, перезагрузка. Ничего страшного.', 'warn');
+      addLog('Повторим попытку позже.', 'info');
       return;
     }
 
-    const list = (data.players && data.players.list) || [];
+    addLog(`Соединение установлено. Версия: ${data.version || 'неизвестно'}`, 'ok');
+
+    const rawList = (data.players && data.players.list) || [];
+    const list = rawList.map(extractName);
+
     if (list.length === 0) {
       playersEl.innerHTML = '<span class="muted">никого нет, но сервер онлайн</span>';
-      return;
+      addLog('Онлайн 0 — тишина и покой.', 'info');
+    } else {
+      playersEl.innerHTML = '';
+      list.forEach(name => {
+        const chip = document.createElement('span');
+        chip.className = 'player';
+        chip.textContent = name;
+        playersEl.appendChild(chip);
+      });
+      addLog(`Игроков онлайн: ${list.length}`, 'ok');
     }
 
-    playersEl.innerHTML = '';
-    list.forEach(player => {
-      const name = typeof player === 'string' ? player : player.name;
-      const chip = document.createElement('span');
-      chip.className = 'player';
-      chip.textContent = name;
-      playersEl.appendChild(chip);
-    });
+    addLog('Bedrock-онлайн этим API не отображается — это нормально.', 'warn');
+    addLog('Логи в порядке. Кот доволен 🐾', 'ok');
   } catch (e) {
     playersEl.innerHTML = '<span class="muted">не удалось получить список</span>';
+    addLog('Не получилось достучаться до API. Попробуйте обновить страницу.', 'warn');
   }
 }
 
