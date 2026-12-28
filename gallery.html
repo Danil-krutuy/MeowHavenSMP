@@ -6,16 +6,8 @@
 <title>Галерея — MeowHaven SMP</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .gallery .ph {
-    display: flex; flex-direction: column; gap: 6px;
-    align-items: center; justify-content: center;
-    text-align: center; padding: 16px;
-    color: var(--muted);
-  }
-  .gallery .ph b { color: var(--text); font-weight: 600; }
-  .gallery .ph small { font-size: .82rem; opacity: .8; }
   .gallery img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius); }
-  .gallery-status { color: var(--muted); font-size: .95rem; margin-bottom: 12px; }
+  .gallery-empty { color: var(--muted); font-size: .95rem; }
 </style>
 </head>
 <body>
@@ -28,47 +20,30 @@
 <main class="container">
   <section>
     <h2>Галерея сервера<small>Скриншоты построек и моментов с сервера</small></h2>
-    <p class="gallery-status" id="gallery-status">Загружаем список картинок…</p>
     <div class="gallery" id="gallery"></div>
+    <p class="gallery-empty" id="gallery-empty" hidden>В папке img/ пока нет картинок.</p>
   </section>
 </main>
 
 <script>
-/*
-  Автоподхват картинок из папки img/ через GitHub API.
-  ВАЖНО: если репозиторий приватный — API без токена не сработает.
-  Для публичного репозитория всё работает без токена.
-  Если у вас нестандартная ветка (не main) — поменяйте BRANCH.
-*/
 const OWNER  = 'Danil-krutuy';
 const REPO   = 'MeowHavenSMP';
 const BRANCH = 'main';
 const IMG_DIR = 'img';
+const IMG_RE = /\.(jpe?g|png|gif|webp)$/i;
 
 const gallery = document.getElementById('gallery');
-const statusEl = document.getElementById('gallery-status');
-
-const IMG_RE = /\.(jpe?g|png|gif|webp)$/i;
+const emptyEl = document.getElementById('gallery-empty');
 
 async function loadGallery() {
   try {
     const api = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${IMG_DIR}?ref=${BRANCH}`;
     const res = await fetch(api, { headers: { 'Accept': 'application/vnd.github+json' } });
-
-    if (!res.ok) {
-      statusEl.textContent = `Не удалось получить список файлов (код ${res.status}). Проверьте, что папка img/ существует и репозиторий публичный.`;
-      return;
-    }
+    if (!res.ok) { emptyEl.hidden = false; return; }
 
     const files = await res.json();
     const images = files.filter(f => f.type === 'file' && IMG_RE.test(f.name));
-
-    if (!images.length) {
-      statusEl.textContent = 'В папке img/ пока нет картинок.';
-      return;
-    }
-
-    statusEl.textContent = `Найдено картинок: ${images.length}`;
+    if (!images.length) { emptyEl.hidden = false; return; }
 
     images.forEach((f) => {
       const img = document.createElement('img');
@@ -78,7 +53,7 @@ async function loadGallery() {
       gallery.appendChild(img);
     });
   } catch (e) {
-    statusEl.textContent = 'Ошибка при загрузке галереи: ' + e.message;
+    emptyEl.hidden = false;
   }
 }
 
